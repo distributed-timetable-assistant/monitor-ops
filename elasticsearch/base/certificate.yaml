@@ -1,0 +1,11 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: elasticsearch
+spec:
+  secretName: elasticsearch
+  dnsNames:
+    - "elasticsearch.outi.ir"
+  issuerRef:
+    name: letsencrypt
+    kind: ClusterIssuer

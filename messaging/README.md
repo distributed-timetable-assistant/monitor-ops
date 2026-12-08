@@ -7,7 +7,7 @@ helm repo update
 ```
 
 ```bash
-helm upgrade --install redpanda-controller redpanda/operator \                                                                                                                                                      130 ↵
+helm upgrade --install redpanda-controller redpanda/operator \
   --namespace redpanda-system \
   --create-namespace \
   --set crds.enabled=true

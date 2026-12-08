@@ -63,7 +63,7 @@ service:
         - prometheus
 
     logs:
-      receivers: [ otlp ]
+      receivers: [ filelog, otlp ]
       processors: [ batch ]
       exporters:
         - elasticsearch

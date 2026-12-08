@@ -1,0 +1,6 @@
+resources:
+  - persistent-volume-claim.yaml
+  - stateful-set.yaml
+  - service.yaml
+  - ingress.yaml
+  - certificate.yaml

@@ -12,7 +12,7 @@ jobs:
           - prometheus
           - jaeger
           - oauth2-proxy
-          - messaging
+          - elasticsearch
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
