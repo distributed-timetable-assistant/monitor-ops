@@ -1,21 +1,29 @@
+extensions:
+  file_storage:
+    directory: /var/lib/otelcol/file_storage
+
 receivers:
   filelog:
     include:
       - /var/log/pods/*/*/*.log
-    start_at: beginning
+
+    exclude:
+      - /var/log/pods/monitor_otel-collector-*/*/*.log
+
+    start_at: end
+    storage: file_storage
+
+    include_file_path: true
+    include_file_name: false
+
     operators:
-      - type: json_parser
-        parse_from: body
-      - type: move
-        from: attributes.stream
-        to: attributes["log.stream"]
-      - type: move
-        from: attributes.kubernetes
-        to: resource.attributes.kubernetes
+      - type: container
+        id: container-parser
+
   prometheus/kubelet:
     config:
       scrape_configs:
-        - job_name: 'kubelet'
+        - job_name: kubelet
           kubernetes_sd_configs:
             - role: node
           scheme: https
@@ -23,11 +31,13 @@ receivers:
           tls_config:
             insecure_skip_verify: true
           bearer_token_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+
   otlp:
     protocols:
       grpc:
         endpoint: 0.0.0.0:4317
       http:
+        endpoint: 0.0.0.0:4318
 
 processors:
   batch:
@@ -41,29 +51,40 @@ exporters:
       insecure: true
 
   prometheus:
-    endpoint: "0.0.0.0:8889"
+    endpoint: 0.0.0.0:8889
     resource_to_telemetry_conversion:
       enabled: true
 
   elasticsearch:
-    endpoint: "http://elasticsearch:9200"
+    endpoint: http://elasticsearch:9200
 
 service:
+  extensions:
+    - file_storage
+
   pipelines:
     traces:
-      receivers: [ otlp ]
-      processors: [ batch ]
+      receivers:
+        - otlp
+      processors:
+        - batch
       exporters:
         - otlp
 
     metrics:
-      receivers: [ prometheus/kubelet,otlp ]
-      processors: [ batch ]
+      receivers:
+        - prometheus/kubelet
+        - otlp
+      processors:
+        - batch
       exporters:
         - prometheus
 
     logs:
-      receivers: [ filelog, otlp ]
-      processors: [ batch ]
+      receivers:
+        - filelog
+        - otlp
+      processors:
+        - batch
       exporters:
         - elasticsearch

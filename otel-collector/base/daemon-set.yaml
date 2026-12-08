@@ -30,13 +30,15 @@ spec:
             - name: logs
               mountPath: /var/log
               readOnly: true
+            - name: log-storage
+              mountPath: /var/lib/otelcol/file_storage
           resources:
             limits:
-              cpu: 500m
-              memory: 256Mi
+              cpu: 1000m
+              memory: 512Mi
             requests:
-              cpu: 100m
-              memory: 128Mi
+              cpu: 0m
+              memory: 0Mi
       volumes:
         - name: otel-config
           configMap:
@@ -44,3 +46,6 @@ spec:
         - name: logs
           hostPath:
             path: /var/log
+        - name: log-storage
+          persistentVolumeClaim:
+            claimName: otel-collector

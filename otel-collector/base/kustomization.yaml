@@ -1,5 +1,6 @@
 resources:
   - configs
+  - persistent-volume-claim.yaml
   - daemon-set.yaml
   - service.yaml
   - cluster-role.yaml
